@@ -1,0 +1,112 @@
+# ============================================================================
+# Backend Kubernetes Deployment and Service
+# ============================================================================
+
+---
+# Backend Deployment
+# This defines how the Flask backend container should be deployed
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: default
+  labels:
+    app: crud-app
+    component: backend
+spec:
+  # Number of replicas to run
+  replicas: 2
+  
+  # Pod selector for this deployment
+  selector:
+    matchLabels:
+      app: crud-app
+      component: backend
+  
+  # Pod template
+  template:
+    metadata:
+      labels:
+        app: crud-app
+        component: backend
+    spec:
+      # Containers to run in this pod
+      containers:
+      - name: backend
+        image: backend:latest
+        imagePullPolicy: IfNotPresent
+        
+        # Container port
+        ports:
+        - containerPort: 5000
+          name: http
+        
+        # Environment variables
+        env:
+        - name: PORT
+          value: "5000"
+        - name: MONGO_URL
+          # MongoDB service is accessible via DNS: mongodb-service:27017
+          value: "mongodb://mongodb-service:27017/"
+        - name: MONGO_DB
+          value: "crud_db"
+        
+        # Resource requests and limits
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        
+        # Startup probe - waits for container to be ready
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          failureThreshold: 30
+          periodSeconds: 10
+        
+        # Liveness probe - checks if container is still running
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 20
+          periodSeconds: 20
+        
+        # Readiness probe - checks if container is ready to serve traffic
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 15
+          periodSeconds: 10
+
+---
+# Backend Service
+# Exposes the backend pod to other pods in the cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: default
+  labels:
+    app: crud-app
+    component: backend
+spec:
+  # ClusterIP - service only accessible from within the cluster
+  type: ClusterIP
+  
+  # Port mappings
+  ports:
+  - port: 5000               # Port inside the cluster
+    targetPort: 5000         # Port on the pod
+    protocol: TCP
+    name: http
+  
+  # Select pods with these labels
+  selector:
+    app: crud-app
+    component: backend

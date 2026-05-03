@@ -1,0 +1,11 @@
+.app {
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+.container {
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}

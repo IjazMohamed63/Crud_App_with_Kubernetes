@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: crud-app
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: crud-app
+        component: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: frontend:build24
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
