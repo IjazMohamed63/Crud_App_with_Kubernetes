@@ -23,7 +23,9 @@ function App() {
   const [message, setMessage] = useState('');
   const [editingUser, setEditingUser] = useState(null);
   const [editingTodo, setEditingTodo] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(false);
+  // eslint-disable-next-line no-unused-vars
   const [socket, setSocket] = useState(null);
   const navigate = useNavigate();
 
@@ -59,6 +61,7 @@ function App() {
       fetchUsers();
       fetchTodos();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const fetchUsers = async () => {
