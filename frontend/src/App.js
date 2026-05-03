@@ -12,8 +12,8 @@ import Login from './components/Login';
 import Register from './components/Register';
 import Dashboard from './components/Dashboard';
 
-const API_BASE = '/api';
-const SOCKET_URL = '/';
+const API_BASE = process.env.REACT_APP_API_URL || '/api';
+const SOCKET_URL = process.env.REACT_APP_SOCKET_URL || '/';
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
